@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Waffle CRM</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Waffle CRM</h1>
+      <p class="subtitle">Tags e notas sem sair do WhatsApp Web.</p>
+    </header>
+
+    <div id="status" class="status"></div>
+
+    <section class="card">
+      <div class="row space-between">
+        <div>
+          <h2>Contato atual</h2>
+          <div id="contact-name" class="value">-</div>
+          <p id="contact-id" class="muted">-</p>
+        </div>
+        <button id="refresh-context" class="button">Atualizar</button>
+      </div>
+      <div class="row">
+        <select id="status-select" class="field"></select>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Tags do contato</h2>
+      <div id="contact-tags" class="tags"></div>
+
+      <div class="row">
+        <select id="tag-select" class="field"></select>
+        <button id="add-tag" class="button">Adicionar</button>
+      </div>
+
+      <div class="row">
+        <input
+          id="new-tag-name"
+          class="field"
+          type="text"
+          placeholder="Nova tag"
+        />
+        <button id="create-tag" class="button button-secondary">Criar</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Notas</h2>
+      <textarea
+        id="contact-notes"
+        class="field"
+        rows="4"
+        placeholder="Escreva notas sobre o contato"
+      ></textarea>
+      <button id="save-notes" class="button">Salvar notas</button>
+    </section>
+
+    <section class="card">
+      <h2>Templates</h2>
+      <div class="row">
+        <input
+          id="template-name"
+          class="field"
+          type="text"
+          placeholder="Nome do template"
+        />
+        <button id="save-template" class="button button-secondary">
+          Salvar
+        </button>
+      </div>
+      <div class="row">
+        <select id="template-select" class="field"></select>
+        <button id="apply-template" class="button">Aplicar</button>
+        <button id="delete-template" class="button button-secondary">
+          Excluir
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Buscar por tag</h2>
+      <div class="row">
+        <select id="search-tag" class="field"></select>
+        <button id="search-by-tag" class="button">Buscar</button>
+      </div>
+      <div id="search-results" class="list"></div>
+    </section>
+
+    <section class="card">
+      <h2>Grupo</h2>
+      <p class="muted">
+        Abra o info do grupo no WhatsApp para sincronizar participantes.
+      </p>
+      <button id="sync-group" class="button">Sincronizar</button>
+      <div id="group-info" class="list"></div>
+      <div class="row">
+        <select id="group-tag" class="field"></select>
+        <button id="apply-group-tag" class="button">Aplicar tag</button>
+      </div>
+    </section>
+
+    <script type="module" src="./index.js"></script>
+  </body>
+</html>

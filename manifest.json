@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Waffle - WhatsApp CRM Light",
+  "version": "0.1.0",
+  "description": "Tags and notes for WhatsApp contacts in a side panel.",
+  "permissions": ["tabs", "sidePanel", "clipboardWrite", "clipboardRead"],
+  "host_permissions": ["https://web.whatsapp.com/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Waffle CRM"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://web.whatsapp.com/*"],
+      "js": ["content-script.js"],
+      "run_at": "document_idle",
+      "type": "module"
+    }
+  ],
+  "side_panel": {
+    "default_path": "sidepanel/index.html"
+  }
+}
