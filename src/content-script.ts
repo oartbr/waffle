@@ -152,7 +152,7 @@ function getChatContext(): ChatContext {
     selectedChatId: getSelectedChatId(),
   };
 
-  console.log("Waffle chat context:", debug);
+  // console.log("Waffle chat context:", debug);
 
   return { id, name, isGroup };
 }

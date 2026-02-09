@@ -389,81 +389,28 @@ async function applyTemplate() {
   }
   const template = state.templates.find((item) => item.id === templateId);
   if (!template) {
-    setStatus("Template n\xE3o encontrado.", true);
+    setStatus("Template nao encontrado.", true);
     return;
   }
   try {
-    let findInput2 = function() {
-      const candidates = [];
-      const byLexical = document.querySelector('div[contenteditable="true"][data-lexical-editor="true"]');
-      if (byLexical) candidates.push({ type: "lexical", el: byLexical });
-      const byRole = document.querySelector('div[contenteditable="true"][role="textbox"]');
-      if (byRole) candidates.push({ type: "role", el: byRole });
-      const byFooter = document.querySelector('footer div[contenteditable="true"]');
-      if (byFooter) candidates.push({ type: "footer", el: byFooter });
-      const byTestId = document.querySelector('[data-testid="conversation-compose-box-input"] div[contenteditable]');
-      if (byTestId) candidates.push({ type: "testid", el: byTestId });
-      const allEditable = Array.from(document.querySelectorAll('div[contenteditable="true"]')).filter((el) => el.offsetParent !== null && el.offsetHeight > 0).map((el) => ({ type: "all-visible", el }));
-      candidates.push(...allEditable);
-      console.log("Candidatos a input encontrados:", candidates.map((c) => ({
-        type: c.type,
-        classes: c.el.className,
-        title: c.el.getAttribute("title") || "sem title",
-        ariaLabel: c.el.getAttribute("aria-label") || "sem aria",
-        height: c.el.offsetHeight
-      })));
-      return candidates.find((c) => c.type === "lexical")?.el || candidates.find((c) => c.type === "role")?.el || candidates.find((c) => c.type === "footer")?.el || candidates.find((c) => c.type === "testid")?.el || candidates.find((c) => c.type === "all-visible")?.el || null;
-    };
-    var findInput = findInput2;
-    const chatHeader = document.querySelector('[data-testid="conversation-panel-header"]') || document.querySelector("#main header") || document.querySelector("header span[title]") || document.querySelector("#main [title]");
-    if (!chatHeader) {
-      setStatus("Nenhuma conversa parece estar aberta (header n\xE3o encontrado).", true);
-      return;
-    }
-    console.log("Chat header encontrado \u2192 conversa parece aberta.");
-    let input = findInput2();
-    let attempts = 0;
-    while (!input && attempts < 5) {
-      attempts++;
-      console.log(`Tentativa ${attempts}/5: input n\xE3o encontrado ainda. Aguardando...`);
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      input = findInput2();
-    }
-    if (!input) {
-      throw new Error("Campo de digita\xE7\xE3o N\xC3O encontrado ap\xF3s v\xE1rias tentativas. Abra o console (F12) e veja os logs de 'Candidatos a input encontrados'. Me conte o que aparece l\xE1 para ajustar o seletor.");
-    }
-    console.log("Input encontrado com sucesso!", input);
-    input.focus();
-    input.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    const currentText = await sendMessage({ type: "getTypingText" }) || "";
-    const templateText = template.message;
-    const finalText = currentText ? `${currentText}
+    await navigator.clipboard.writeText(template.message);
+    const clipboardText = await navigator.clipboard.readText();
+    const currentText = await sendMessage({ type: "getTypingText" });
+    const base = currentText ? `${currentText}
+` : "";
+    const nextText = `${base}
 
-${templateText}
+${clipboardText}
 
-` : `${templateText}
-
-`;
-    const pasteEvent = new ClipboardEvent("paste", {
-      bubbles: true,
-      cancelable: true,
-      clipboardData: new DataTransfer()
-    });
-    pasteEvent.clipboardData.setData("text/plain", finalText);
-    input.dispatchEvent(pasteEvent);
-    await new Promise((resolve) => setTimeout(resolve, 120));
-    document.execCommand("insertText", false, "\n");
-    input.dispatchEvent(new InputEvent("input", { bubbles: true }));
-    input.dispatchEvent(new InputEvent("change", { bubbles: true }));
+${clipboardText}`;
     await sendMessage({
       type: "setTypingText",
-      text: finalText + "\n"
+      text: nextText
     });
-    setStatus("Template aplicado com sucesso (incluindo quebras de linha).");
+    setStatus("Template anexado via area de transferencia.");
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Falha ao aplicar template.";
+    const message = error instanceof Error ? error.message : "Falha ao copiar.";
     setStatus(message, true);
-    console.error("Erro detalhado ao aplicar template:", error);
   }
 }
 async function deleteTemplate() {

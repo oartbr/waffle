@@ -508,127 +508,26 @@ async function applyTemplate() {
     setStatus("Selecione um template.", true);
     return;
   }
-
   const template = state.templates.find((item) => item.id === templateId);
   if (!template) {
-    setStatus("Template não encontrado.", true);
+    setStatus("Template nao encontrado.", true);
     return;
   }
-
   try {
-    // Verifica se há conversa aberta (header com nome/título)
-    const chatHeader = document.querySelector('[data-testid="conversation-panel-header"]') ||
-                       document.querySelector('#main header') ||
-                       document.querySelector('header span[title]') ||
-                       document.querySelector('#main [title]');
-
-    if (!chatHeader) {
-      setStatus("Nenhuma conversa parece estar aberta (header não encontrado).", true);
-      return;
-    }
-
-    console.log("Chat header encontrado → conversa parece aberta.");
-
-    // Função auxiliar para buscar o input com vários critérios
-    function findInput() {
-      const candidates = [];
-
-      // Seletor principal (mais comum em 2025/2026)
-      const byLexical = document.querySelector('div[contenteditable="true"][data-lexical-editor="true"]');
-      if (byLexical) candidates.push({ type: 'lexical', el: byLexical });
-
-      // Com role textbox
-      const byRole = document.querySelector('div[contenteditable="true"][role="textbox"]');
-      if (byRole) candidates.push({ type: 'role', el: byRole });
-
-      // No footer
-      const byFooter = document.querySelector('footer div[contenteditable="true"]');
-      if (byFooter) candidates.push({ type: 'footer', el: byFooter });
-
-      // Com data-testid (se existir)
-      const byTestId = document.querySelector('[data-testid="conversation-compose-box-input"] div[contenteditable]');
-      if (byTestId) candidates.push({ type: 'testid', el: byTestId });
-
-      // Todos contenteditable visíveis + heurísticas
-      const allEditable = Array.from(document.querySelectorAll('div[contenteditable="true"]'))
-        .filter(el => el.offsetParent !== null && el.offsetHeight > 0)  // visível
-        .map(el => ({ type: 'all-visible', el }));
-
-      candidates.push(...allEditable);
-
-      // Log para depuração
-      console.log("Candidatos a input encontrados:", candidates.map(c => ({
-        type: c.type,
-        classes: c.el.className,
-        title: c.el.getAttribute('title') || 'sem title',
-        ariaLabel: c.el.getAttribute('aria-label') || 'sem aria',
-        height: c.el.offsetHeight
-      })));
-
-      // Prioriza: lexical > role > footer > primeiro visível
-      return candidates.find(c => c.type === 'lexical')?.el ||
-             candidates.find(c => c.type === 'role')?.el ||
-             candidates.find(c => c.type === 'footer')?.el ||
-             candidates.find(c => c.type === 'testid')?.el ||
-             candidates.find(c => c.type === 'all-visible')?.el ||
-             null;
-    }
-
-    let input = findInput();
-
-    // Retry loop: tenta até 5 vezes com 800ms de intervalo
-    let attempts = 0;
-    while (!input && attempts < 5) {
-      attempts++;
-      console.log(`Tentativa ${attempts}/5: input não encontrado ainda. Aguardando...`);
-      await new Promise(resolve => setTimeout(resolve, 800));
-      input = findInput();
-    }
-
-    if (!input) {
-      throw new Error("Campo de digitação NÃO encontrado após várias tentativas. Abra o console (F12) e veja os logs de 'Candidatos a input encontrados'. Me conte o que aparece lá para ajustar o seletor.");
-    }
-
-    console.log("Input encontrado com sucesso!", input);
-
-    // Foque (essencial!)
-    input.focus();
-    input.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-    // Resto do código igual (currentText, finalText, paste event, etc.)
-    const currentText = await sendMessage<string>({ type: "getTypingText" }) || "";
-
-    const templateText = template.message;
-    const finalText = currentText
-      ? `${currentText}\n\n${templateText}\n\n`
-      : `${templateText}\n\n`;
-
-    const pasteEvent = new ClipboardEvent('paste', {
-      bubbles: true,
-      cancelable: true,
-      clipboardData: new DataTransfer()
-    });
-    pasteEvent.clipboardData.setData('text/plain', finalText);
-    input.dispatchEvent(pasteEvent);
-
-    await new Promise(resolve => setTimeout(resolve, 120));
-
-    document.execCommand('insertText', false, '\n');
-
-    input.dispatchEvent(new InputEvent('input', { bubbles: true }));
-    input.dispatchEvent(new InputEvent('change', { bubbles: true }));
-
+    await navigator.clipboard.writeText(template.message);
+    const clipboardText = await navigator.clipboard.readText();
+    const currentText = await sendMessage<string>({ type: "getTypingText" });
+    const base = currentText ? `${currentText}\n` : "";
+    const nextText = `${base}\r\n${clipboardText}\r\n`;
     await sendMessage({
       type: "setTypingText",
-      text: finalText + '\n'
+      text: nextText,
     });
-
-    setStatus("Template aplicado com sucesso (incluindo quebras de linha).");
-
+    setStatus("Template anexado via area de transferencia.");
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Falha ao aplicar template.";
+    const message =
+      error instanceof Error ? error.message : "Falha ao copiar.";
     setStatus(message, true);
-    console.error("Erro detalhado ao aplicar template:", error);
   }
 }
 
