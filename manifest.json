@@ -1,10 +1,22 @@
 {
   "manifest_version": 3,
-  "name": "Waffle - WhatsApp CRM Light",
+  "name": "Waffle - Lite CRM",
   "version": "0.1.0",
-  "description": "Tags and notes for WhatsApp contacts in a side panel.",
-  "permissions": ["tabs", "sidePanel", "clipboardWrite", "clipboardRead"],
-  "host_permissions": ["https://web.whatsapp.com/*"],
+  "description": "Tags and notes for WhatsApp and Instagramcontacts in a side panel.",
+  "permissions": ["tabs", "sidePanel", "clipboardWrite", "clipboardRead", "identity"],
+  "host_permissions": [
+    "https://web.whatsapp.com/*",
+    "https://www.instagram.com/*",
+    "https://original.art.br/*",
+    "https://www.googleapis.com/*"
+  ],
+  "icons": {
+    "16": "sidepanel/original.128.png"
+  },
+  "oauth2": {
+    "client_id": "REPLACE_ME.apps.googleusercontent.com",
+    "scopes": ["https://www.googleapis.com/auth/calendar.events"]
+  },
   "background": {
     "service_worker": "background.js",
     "type": "module"
@@ -14,7 +26,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://web.whatsapp.com/*"],
+      "matches": ["https://web.whatsapp.com/*", "https://www.instagram.com/*", "https://original.art.br/*"],
       "js": ["content-script.js"],
       "run_at": "document_idle",
       "type": "module"

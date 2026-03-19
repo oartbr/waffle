@@ -8,9 +8,21 @@
   </head>
   <body>
     <header class="app-header">
-      <h1>Waffle CRM</h1>
-      <p class="subtitle">Tags e notas sem sair do WhatsApp Web.</p>
+      <section class="progress-wrap" aria-label="Progresso de status" style="display: flex; align-items: center; gap: 8px;">
+        <img src="./original.128.png" alt="Waffle CRM" class="logo" />
+        <div class="progress-line" id="progress-daily" title=""></div>
+        <div
+          class="progress-line progress-line-secondary"
+          id="progress-weekly"
+          title=""
+        ></div>
+        <button id="open-settings" class="icon-button" title="Configurações">
+          ⚙
+        </button>
+      </section>
     </header>
+
+    <div id="main-view">
 
     <div id="status" class="status"></div>
 
@@ -18,6 +30,7 @@
       <div class="row space-between">
         <div>
           <h2>Contato atual</h2>
+          <p id="active-platform" class="muted">-</p>
           <div id="contact-name" class="value">-</div>
           <p id="contact-id" class="muted">-</p>
         </div>
@@ -25,6 +38,21 @@
       </div>
       <div class="row">
         <select id="status-select" class="field"></select>
+      </div>
+      <div id="contact-tags-inline" class="tags tags-inline"></div>
+    </section>
+
+    <section class="card">
+      <h2>Contas vinculadas</h2>
+      <div id="linked-accounts" class="list"></div>
+      <div class="row">
+        <input
+          id="manual-link-input"
+          class="field"
+          type="text"
+          placeholder="Cole um telefone (+55...), @handle do Instagram, ou URL do Direct"
+        />
+        <button id="manual-link" class="button button-secondary">Vincular</button>
       </div>
     </section>
 
@@ -35,16 +63,6 @@
       <div class="row">
         <select id="tag-select" class="field"></select>
         <button id="add-tag" class="button">Adicionar</button>
-      </div>
-
-      <div class="row">
-        <input
-          id="new-tag-name"
-          class="field"
-          type="text"
-          placeholder="Nova tag"
-        />
-        <button id="create-tag" class="button button-secondary">Criar</button>
       </div>
     </section>
 
@@ -60,24 +78,35 @@
     </section>
 
     <section class="card">
-      <h2>Templates</h2>
+      <h2>Follow-up</h2>
+      <div class="row">
+        <input id="followup-datetime" class="field" type="datetime-local" />
+      </div>
       <div class="row">
         <input
-          id="template-name"
+          id="followup-note"
           class="field"
           type="text"
-          placeholder="Nome do template"
+          placeholder="Nota do follow-up (opcional)"
         />
-        <button id="save-template" class="button button-secondary">
-          Salvar
+      </div>
+      <div class="row">
+        <button id="save-followup" class="button">Salvar follow-up</button>
+        <button id="create-calendar-event" class="button button-secondary">
+          Criar evento no Google Calendar
         </button>
       </div>
+      <div id="followup-due" class="list"></div>
+    </section>
+
+    <section class="card">
+      <h2>Templates</h2>
+      <p id="templates-hint" class="muted">
+        Templates funcionam apenas no WhatsApp Web.
+      </p>
       <div class="row">
         <select id="template-select" class="field"></select>
         <button id="apply-template" class="button">Aplicar</button>
-        <button id="delete-template" class="button button-secondary">
-          Excluir
-        </button>
       </div>
     </section>
 
@@ -102,6 +131,84 @@
         <button id="apply-group-tag" class="button">Aplicar tag</button>
       </div>
     </section>
+    </div>
+
+    <div id="settings-view" class="hidden">
+      <section class="card">
+        <div class="row space-between">
+          <h2>Configurações</h2>
+          <button id="close-settings" class="button button-secondary">Voltar</button>
+        </div>
+      </section>
+
+      <section class="card" id="targets-card">
+        <h2>Metas</h2>
+        <div class="row">
+          <input
+            id="target-daily"
+            class="field"
+            type="number"
+            min="0"
+            step="1"
+            placeholder="25/dia"
+          />
+          <input
+            id="target-weekly"
+            class="field"
+            type="number"
+            min="0"
+            step="1"
+            placeholder="125/semana"
+          />
+          <button id="save-targets" class="button button-secondary">Salvar</button>
+        </div>
+        <p class="muted">
+          Contagem em BRT (America/Sao_Paulo). Passe o mouse na barra para ver os
+          números.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Criar tag</h2>
+        <div class="row">
+          <input
+            id="new-tag-name"
+            class="field"
+            type="text"
+            placeholder="Nova tag"
+          />
+          <button id="create-tag" class="button button-secondary">Criar</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Templates</h2>
+        <p class="muted">Criar e remover templates (WhatsApp).</p>
+        <div class="row">
+          <select id="template-select-settings" class="field"></select>
+        </div>
+        <div class="row">
+          <input
+            id="template-name"
+            class="field"
+            type="text"
+            placeholder="Nome do template"
+          />
+        </div>
+        <textarea
+          id="template-message"
+          class="field"
+          rows="4"
+          placeholder="Mensagem do template"
+        ></textarea>
+        <div class="row">
+          <button id="save-template" class="button button-secondary">
+            Salvar
+          </button>
+          <button id="delete-template" class="button">Excluir</button>
+        </div>
+      </section>
+    </div>
 
     <script type="module" src="./index.js"></script>
   </body>
